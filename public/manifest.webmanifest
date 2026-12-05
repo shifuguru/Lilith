@@ -1,0 +1,10 @@
+{
+  "name": "LILITH",
+  "short_name": "LILITH",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0709",
+  "theme_color": "#0b0709",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

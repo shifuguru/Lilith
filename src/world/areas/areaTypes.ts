@@ -1,3 +1,4 @@
+import type { Interactable } from '../../interaction/interactable';
 import type { PropPlacement } from '../props';
 
 export interface Zone {
@@ -20,6 +21,7 @@ export interface AreaDef {
   zones: Zone[];
   defaultZone: Zone;
   spawn: { x: number; y: number };
+  interactables: Interactable[];
   /** Glowing landmarks: anchor + height above ground in px + css colour. */
   lights: { x: number; y: number; z: number; r: number; color: [number, number, number]; pulse?: number }[];
 }

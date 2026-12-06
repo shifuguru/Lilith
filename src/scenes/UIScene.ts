@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { FX } from '../art/fxTextures';
 import { TouchStick } from '../core/touchStick';
+import { InteractionUI } from '../ui/interactionUI';
 
 /** Screen-space overlay: touch stick + minimal debug readout. Not affected by game camera zoom. */
 export class UIScene extends Phaser.Scene {
@@ -27,6 +28,7 @@ export class UIScene extends Phaser.Scene {
     this.registry.events.on('changedata-zone', this.showZone, this);
     this.events.once('shutdown', () => this.registry.events.off('changedata-zone', this.showZone, this));
     this.stick = new TouchStick(this);
+    new InteractionUI(this, this.sys.game.device.input.touch, (open) => (this.stick.enabled = !open));
     this.info = this.add
       .text(12, 10, '', { fontFamily: 'monospace', fontSize: '13px', color: '#c9b27a' })
       .setAlpha(0.8);
@@ -37,7 +39,7 @@ export class UIScene extends Phaser.Scene {
     this.stick.draw();
     const touch = this.sys.game.device.input.touch;
     this.info.setText(
-      `LILITH  ·  ${touch ? 'drag left side to move' : 'WASD / arrows to move'}\n` +
+      `LILITH  ·  ${touch ? 'drag left side to move' : 'WASD / arrows to move  ·  E to interact'}\n` +
         `facing ${this.registry.get('facing') ?? '-'}  grid ${this.registry.get('gridPos') ?? '-'}`,
     );
   }

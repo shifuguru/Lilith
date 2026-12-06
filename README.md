@@ -15,7 +15,7 @@ npm run dev        # http://localhost:5173/Lilith/ (also exposed on LAN for phon
 
 Other scripts: `npm run build` (typecheck + production build), `npm run preview`, `npm test`.
 
-**Controls:** WASD / arrow keys (8 directions). Touch: drag on the left side of the screen (floating stick, snapped to 8 directions).
+**Controls:** WASD / arrow keys (8 directions); E / Space / Enter to interact, 1-9 to choose, Esc to close. Touch: drag on the left side of the screen (floating stick); tap the glowing prompt (bottom-right) to interact and tap choices in the dialogue panel.
 
 ## Structure
 
@@ -29,11 +29,19 @@ src/
   art/               procedural canvas painters: ground, props (stone/flora/bones), fx textures
   fx/atmosphere.ts   dust, mist, cloud shadows, pulsing glows, water glints
   entities/player.ts Lilith: input -> grid movement, collision, sprite/depth sync
+  identity/          four hidden affinities (First Woman, Exile, Survivor, Unfallen), conditions, localStorage persistence
+  interaction/       dialogue graph/runner, interactables, InteractionController
+  ui/                interaction prompt + dialogue panel (touch-sized)
+  world/responses.ts, markers.ts  identity-driven light responses, in-world interaction markers
   scenes/            Boot (texture gen), Game (world + camera), UI (HUD + touch overlay)
 public/              PWA manifest and icon
 ```
 
 Entities live in **grid space** (fractional tiles); `gridToScreen` projects them. Depth = `gx + gy` of the feet/base point. Collision is axis-separated square-vs-tile with wall sliding. Camera zoom scales with viewport height so desktop, iPhone and iPad show a similar area.
+
+## Identity & interaction (Milestone 4)
+
+`lilith` (`identity/index.ts`) tracks four independent affinities (0-100, never shown to the player) that overlap freely; none is a class. Choices apply effects and flags; content queries bands (`faint`/`strong`/`deep`) through data-driven `Condition`s. State autosaves to `localStorage` (`lilith.identity.v1`). Five discoveries in the basin are authored in `world/areas/basinInteractions.ts` (add new ones there); revisits and some options vary by identity, and the obelisk and pool lights respond to strong Unfallen / First Woman. Tests: `identity/identity.test.ts`, `interaction/interaction.test.ts`.
 
 ## Deployment (GitHub Pages)
 
@@ -47,4 +55,5 @@ Pages workflow: `.github/workflows/deploy.yml` (type-check, test, build, publish
 - Water and the rim are solid; no elevation. Props are single-point depth sorted (long walls use 1-tile segments).
 - No service worker; canvas renders at CSS resolution (soft on retina).
 - Touch input and iPhone/iPad performance are unverified on physical devices (only headless software WebGL, ~12 fps at 800x450).
-- No combat, enemies, inventory, quests or dialogue.
+- Only five interactions; no factions, NPCs, quests or branching campaign. Touch interaction verified only in a desktop browser emulation.
+- No combat, enemies or inventory.

@@ -6,6 +6,8 @@ const DEAD_ZONE = 0.25;
 /** Floating virtual stick: appears where the left half of the screen is touched. */
 export class TouchStick {
   vector = { x: 0, y: 0 };
+  /** Disabled while a conversation is open so taps on dialogue never start a drag. */
+  private active = true;
   private pointerId: number | null = null;
   private origin = new Phaser.Math.Vector2();
   private readonly gfx: Phaser.GameObjects.Graphics;
@@ -15,7 +17,7 @@ export class TouchStick {
     const input = scene.input;
     input.addPointer(2);
     input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (this.pointerId !== null || p.x > scene.scale.width * 0.6) return;
+      if (!this.active || this.pointerId !== null || p.x > scene.scale.width * 0.6) return;
       if (p.event && (p.event as PointerEvent).pointerType === 'mouse') return;
       this.pointerId = p.id;
       this.origin.set(p.x, p.y);
@@ -30,6 +32,14 @@ export class TouchStick {
     };
     input.on('pointerup', release);
     input.on('pointerupoutside', release);
+  }
+
+  set enabled(on: boolean) {
+    this.active = on;
+    if (!on) {
+      this.pointerId = null;
+      this.vector = { x: 0, y: 0 };
+    }
   }
 
   private track(p: Phaser.Input.Pointer): void {

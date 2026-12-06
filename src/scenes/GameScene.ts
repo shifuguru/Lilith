@@ -1,12 +1,19 @@
 import Phaser from 'phaser';
 import { BG_COLOR, MAX_ZOOM, MIN_ZOOM, TARGET_VIEW_HEIGHT } from '../core/config';
-import { TEX, PILLAR_H } from '../core/textures';
-import { TILE_H, depthOf, gridToScreen } from '../iso/projection';
-import { Level } from '../world/level';
+import { audioBus } from '../core/audio';
+import { Atmosphere } from '../fx/atmosphere';
+import { zoneAt, type AreaDef, type Zone } from '../world/areas/areaTypes';
+import { createLevel, createPrimordialBasin } from '../world/areas/primordialBasin';
+import { Environment } from '../world/environment';
+import type { Level } from '../world/level';
 import { Player } from '../entities/player';
 
 export class GameScene extends Phaser.Scene {
+  private area!: AreaDef;
   private level!: Level;
+  private env!: Environment;
+  private atmosphere!: Atmosphere;
+  private zone: Zone | null = null;
   private player!: Player;
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
 
@@ -15,9 +22,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.level = new Level();
+    this.area = createPrimordialBasin();
+    this.level = createLevel(this.area);
+    this.zone = null;
     this.cameras.main.setBackgroundColor(BG_COLOR).setRoundPixels(true);
-    this.buildWorld();
+    this.env = new Environment(this, this.area, this.level);
+    this.atmosphere = new Atmosphere(this, this.area, this.level);
     this.player = new Player(this, this.level);
 
     const kb = this.input.keyboard!;
@@ -31,23 +41,6 @@ export class GameScene extends Phaser.Scene {
     this.applyZoom();
     this.scale.on('resize', this.applyZoom, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.applyZoom, this));
-  }
-
-  private buildWorld(): void {
-    const { width, height } = this.level;
-    for (let ty = 0; ty < height; ty++) {
-      for (let tx = 0; tx < width; tx++) {
-        const c = gridToScreen(tx + 0.5, ty + 0.5);
-        if (this.level.isSolid(tx, ty)) {
-          // origin sits on the centre of the block's base diamond
-          const originY = (PILLAR_H + TILE_H / 2) / (PILLAR_H + TILE_H);
-          this.add.image(c.x, c.y, TEX.pillar).setOrigin(0.5, originY).setDepth(depthOf(tx + 0.5, ty + 0.5));
-        } else {
-          const key = (tx + ty) % 2 === 0 ? TEX.floor : TEX.floorAlt;
-          this.add.image(c.x, c.y, key).setOrigin(0.5, 0.5).setDepth(-10000);
-        }
-      }
-    }
   }
 
   private applyZoom(): void {
@@ -65,6 +58,18 @@ export class GameScene extends Phaser.Scene {
     }
     this.player.update(dt, { x, y });
     this.registry.set('facing', this.player.facing);
+    this.env.update(this.time.now);
+    this.atmosphere.update(this.time.now, dt);
+    this.updateZone();
     this.registry.set('gridPos', `${this.player.gx.toFixed(2)}, ${this.player.gy.toFixed(2)}`);
+  }
+
+  private updateZone(): void {
+    const z = zoneAt(this.area, this.player.gx, this.player.gy);
+    if (z === this.zone) return;
+    const prev = this.zone;
+    this.zone = z;
+    this.registry.set('zone', z.name);
+    audioBus.zoneChange(z, prev);
   }
 }

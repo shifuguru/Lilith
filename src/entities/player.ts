@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { LILITH_SPEC } from '../art/characters/lilith';
+import { activeLilithSpec } from '../art/characters/activeLilith';
 import { CharacterSprite } from './characterSprite';
 import { type Direction, directionOf } from '../core/direction';
 import { depthOf, gridToScreen, screenToGrid } from '../iso/projection';
@@ -21,7 +21,7 @@ export class Player {
   constructor(scene: Phaser.Scene, private readonly level: Level) {
     this.gx = level.spawn.x;
     this.gy = level.spawn.y;
-    this.body = new CharacterSprite(scene, LILITH_SPEC);
+    this.body = new CharacterSprite(scene, activeLilithSpec());
     this.sprite = this.body.sprite;
     this.syncSprite();
   }

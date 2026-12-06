@@ -1,33 +1,22 @@
 import Phaser from 'phaser';
 
 export const TEX = {
-  lilith: 'lilith',
   shadow: 'shadow',
 } as const;
 
-export const LILITH_W = 24;
-export const LILITH_H = 44;
-
-/** Generates the placeholder character art at runtime (environment art lives in src/art). Replace with painted assets later. */
-export function generatePlaceholderTextures(scene: Phaser.Scene): void {
-  lilith(scene);
-  shadow(scene);
-}
-
-/** Compact placeholder figure. Origin (0.5, 1) = feet. */
-function lilith(scene: Phaser.Scene): void {
-  const g = scene.make.graphics({ x: 0, y: 0 }, false);
-  g.fillStyle(0x6b1020, 1).fillTriangle(12, 14, 2, 42, 22, 42); // robe
-  g.fillStyle(0xc9a58a, 1).fillCircle(12, 9, 6); // head
-  g.fillStyle(0x0d0709, 1).fillRect(5, 2, 14, 6).fillRect(4, 6, 3, 14); // hair
-  g.lineStyle(1, 0x000000, 0.6).strokeTriangle(12, 14, 2, 42, 22, 42);
-  g.generateTexture(TEX.lilith, LILITH_W, LILITH_H);
-  g.destroy();
-}
-
-function shadow(scene: Phaser.Scene): void {
-  const g = scene.make.graphics({ x: 0, y: 0 }, false);
-  g.fillStyle(0x000000, 0.45).fillEllipse(14, 7, 28, 14);
-  g.generateTexture(TEX.shadow, 28, 14);
-  g.destroy();
+/** Soft painted ground shadow shared by characters (character art lives in src/art/characters). */
+export function generateShadowTexture(scene: Phaser.Scene): void {
+  const W = 56;
+  const H = 24;
+  const tex = scene.textures.createCanvas(TEX.shadow, W, H)!;
+  const ctx = tex.getContext();
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(1, H / W);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, W / 2);
+  g.addColorStop(0, 'rgba(10,6,8,0.5)');
+  g.addColorStop(0.55, 'rgba(10,6,8,0.3)');
+  g.addColorStop(1, 'rgba(10,6,8,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(-W / 2, -W / 2, W, W);
+  tex.refresh();
 }

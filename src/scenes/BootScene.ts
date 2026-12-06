@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
-import { generatePlaceholderTextures } from '../core/textures';
+import { generateShadowTexture } from '../core/textures';
+import { buildCharacterSheet } from '../art/characters/sheet';
+import { LILITH_SPEC } from '../art/characters/lilith';
 import { generateFxTextures } from '../art/fxTextures';
 import { generatePropTextures } from '../art/props';
 
@@ -9,7 +11,8 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    generatePlaceholderTextures(this);
+    generateShadowTexture(this);
+    buildCharacterSheet(this, LILITH_SPEC);
     generateFxTextures(this);
     generatePropTextures(this);
     this.scene.start('Game');

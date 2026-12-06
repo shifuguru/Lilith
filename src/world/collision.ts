@@ -1,6 +1,6 @@
 import type { Level } from './level';
 
-/** Does a square of half-extent `r` centred on (x, y) overlap any solid tile? */
+/** Does a square of half-extent `r` centred on (x, y) overlap any solid tile or obstacle? */
 export function collides(level: Level, x: number, y: number, r: number): boolean {
   const x0 = Math.floor(x - r);
   const x1 = Math.floor(x + r);
@@ -10,6 +10,9 @@ export function collides(level: Level, x: number, y: number, r: number): boolean
     for (let tx = x0; tx <= x1; tx++) {
       if (level.isSolid(tx, ty)) return true;
     }
+  }
+  for (const o of level.obstacles) {
+    if (x + r > o.x && x - r < o.x + o.w && y + r > o.y && y - r < o.y + o.h) return true;
   }
   return false;
 }

@@ -2,6 +2,7 @@ import { makeRng } from '../../art/noise';
 import { Level, type Rect } from '../level';
 import { PROPS, footprintOf, type PropKind, type PropPlacement } from '../props';
 import type { AreaDef, Zone } from './areaTypes';
+import { BASIN_INTERACTABLES } from './basinInteractions';
 import { TerrainGrid } from './terrainGrid';
 
 const SIZE = 44;
@@ -168,6 +169,7 @@ export function createPrimordialBasin(): AreaDef {
     zones,
     defaultZone: { id: 'basin', name: 'The Withered Basin', x: 0, y: 0, w: SIZE, h: SIZE },
     spawn,
+    interactables: BASIN_INTERACTABLES,
     lights: [
       { x: 30.5, y: 14.5, z: 108, r: 150, color: [200, 50, 60], pulse: 0.35 },
       { x: 12, y: 14, z: 6, r: 150, color: [70, 130, 120], pulse: 0.1 },

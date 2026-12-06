@@ -7,6 +7,10 @@ import { createLevel, createPrimordialBasin } from '../world/areas/primordialBas
 import { Environment } from '../world/environment';
 import type { Level } from '../world/level';
 import { Player } from '../entities/player';
+import { lilith } from '../identity';
+import { InteractionController } from '../interaction/controller';
+import { InteractionMarkers } from '../world/markers';
+import { BASIN_LIGHT_RESPONSES, lightBoosts } from '../world/responses';
 
 export class GameScene extends Phaser.Scene {
   private area!: AreaDef;
@@ -15,6 +19,8 @@ export class GameScene extends Phaser.Scene {
   private atmosphere!: Atmosphere;
   private zone: Zone | null = null;
   private player!: Player;
+  private interaction!: InteractionController;
+  private markers!: InteractionMarkers;
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
 
   constructor() {
@@ -29,6 +35,12 @@ export class GameScene extends Phaser.Scene {
     this.env = new Environment(this, this.area, this.level);
     this.atmosphere = new Atmosphere(this, this.area, this.level);
     this.player = new Player(this, this.level);
+    this.interaction = new InteractionController(this, this.area.interactables);
+    this.markers = new InteractionMarkers(this, this.area.interactables);
+    const respond = (): void => lightBoosts(lilith, BASIN_LIGHT_RESPONSES).forEach((m, i) => this.atmosphere.setLightBoost(i, m));
+    respond();
+    const unsubscribe = lilith.subscribe(respond);
+    this.events.once('shutdown', unsubscribe);
 
     const kb = this.input.keyboard!;
     const K = Phaser.Input.Keyboard.KeyCodes;
@@ -56,7 +68,10 @@ export class GameScene extends Phaser.Scene {
       const v = this.registry.get('moveVec') as { x: number; y: number } | undefined;
       if (v) ({ x, y } = v);
     }
+    if (this.interaction.busy) x = y = 0; // conversations hold Lilith still
     this.player.update(dt, { x, y });
+    this.interaction.update(this.player.gx, this.player.gy);
+    this.markers.update(this.time.now, this.player.gx, this.player.gy, this.interaction.target);
     this.registry.set('facing', this.player.facing);
     this.env.update(this.time.now);
     this.atmosphere.update(this.time.now, dt);

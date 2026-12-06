@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BG_COLOR } from './core/config';
 import { BootScene } from './scenes/BootScene';
+import { lilith } from './identity';
 import { GameScene } from './scenes/GameScene';
 import { UIScene } from './scenes/UIScene';
 
@@ -19,4 +20,4 @@ const game = new Phaser.Game({
   scene: [BootScene, GameScene, UIScene],
 });
 
-if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;
+if (import.meta.env.DEV) Object.assign(window, { game, lilith });

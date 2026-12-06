@@ -76,6 +76,12 @@ export class Atmosphere {
     }
   }
 
+  /** Scale a landmark light's brightness (1 = authored). Used by world responses to identity. */
+  setLightBoost(index: number, mult: number): void {
+    const l = this.lights[index];
+    if (l) l.base = 0.28 * mult;
+  }
+
   update(timeMs: number, dtMs: number): void {
     const t = timeMs / 1000;
     const dt = dtMs / 1000;
